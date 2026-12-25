@@ -61,6 +61,32 @@ async function migrateOwnedSpheres() {
   console.log(`${MODULE_ID} | Compendium links now point at Critical Fail Spheres`);
 }
 
+function classTag(name) {
+  const words = String(name ?? "").replace(/[^A-Za-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean);
+  return words.map((word, index) => {
+    const lower = word.toLowerCase();
+    return index === 0 ? lower : lower.charAt(0).toUpperCase() + lower.slice(1);
+  }).join("");
+}
+
+async function ensureClassTags() {
+  const pack = game.packs.get(`${MODULE_ID}.classes`);
+  if (!pack) return;
+  const locked = pack.locked;
+  if (locked) await pack.configure({ locked: false });
+  try {
+    for (const item of await pack.getDocuments()) {
+      if (item.type !== "class" || item.system?.tag) continue;
+      const tag = classTag(item.name);
+      if (!tag) continue;
+      await item.update({ "system.tag": tag }, { broadcast: false, pf1: { action: "migration" } });
+    }
+  } finally {
+    pack.clear();
+    if (locked) await pack.configure({ locked: true });
+  }
+}
+
 async function retireOriginalModule() {
   const current = game.settings.get("core", "moduleConfiguration");
   if (!current?.pf1spheres) return;
@@ -96,6 +122,7 @@ Hooks.once("ready", () => {
   const wait = globalThis.__cfV14Migration ?? Promise.resolve();
   wait
     .then(() => migrateOwnedSpheres())
+    .then(() => ensureClassTags())
     .then(() => retireOriginalModule())
     .catch((error) => console.error(`${MODULE_ID} | Spheres takeover`, error));
 });

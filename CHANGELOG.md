@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.0.1] - 2026-12-25
+
+- Updated for Foundry 14.371 and the official Pathfinder 1e 12.1 release.
+- Class items in the Classes compendium that had no tag now get one, so class features link to their class.
+- Added the install link, so Foundry can install and update the module from GitHub.
+
 ## [14.0.0] - 2026-10-20
 
 - First Release
